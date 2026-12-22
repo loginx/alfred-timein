@@ -1,42 +1,21 @@
-.PHONY: all test test-bdd build preseed clean alfredworkflow
+.PHONY: lint test live alfredworkflow clean
 
-BIN_DIR := bin
+WORKFLOW_FILES := info.plist icon.png timein.js capitals.json workflow/screenshot.png
+OUT ?= TimeIn.alfredworkflow
 
-all: build
+lint: # ES2020 is the syntax ceiling for older macOS JavaScriptCore
+	npx --yes acorn@8 --ecma2020 --allow-hash-bang --silent timein.js
 
 test:
-	go test ./...
+	test/unit.js
+	test/run.sh
 
-test-bdd:
-	go test -tags=bdd -run TestBDD -timeout 60s
+live:
+	test/run.sh live
 
-test-integration:
-	go test -tags=bdd -run "TestActualCachePreSeedingIntegration|TestPerformanceRegression" -timeout 120s
-
-test-all: test test-bdd test-integration
-
-build:
-	mkdir -p $(BIN_DIR)
-	GOOS=darwin GOARCH=amd64 go build -ldflags="-s -w" -trimpath -o $(BIN_DIR)/geotz_amd64 ./cmd/geotz
-	GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w" -trimpath -o $(BIN_DIR)/geotz_arm64 ./cmd/geotz
-	lipo -create -output $(BIN_DIR)/geotz $(BIN_DIR)/geotz_amd64 $(BIN_DIR)/geotz_arm64
-	rm $(BIN_DIR)/geotz_amd64 $(BIN_DIR)/geotz_arm64
-	GOOS=darwin GOARCH=amd64 go build -ldflags="-s -w" -trimpath -o $(BIN_DIR)/timein_amd64 ./cmd/timein
-	GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w" -trimpath -o $(BIN_DIR)/timein_arm64 ./cmd/timein
-	lipo -create -output $(BIN_DIR)/timein $(BIN_DIR)/timein_amd64 $(BIN_DIR)/timein_arm64
-	rm $(BIN_DIR)/timein_amd64 $(BIN_DIR)/timein_arm64
-
-preseed:
-	go build -o .preseed ./cmd/preseed
-	./.preseed
-	rm .preseed
-
-alfredworkflow: build preseed
-	rm -f TimeIn.alfredworkflow
-	cp $(BIN_DIR)/geotz $(BIN_DIR)/timein workflow/
-	cp info.plist icon.png geotz_cache.json workflow/
-	cd workflow && zip -r ../TimeIn.alfredworkflow geotz timein info.plist icon.png geotz_cache.json screenshot.png
-	rm workflow/geotz workflow/timein workflow/info.plist workflow/icon.png workflow/geotz_cache.json
+alfredworkflow:
+	rm -f "$(OUT)"
+	zip -j "$(OUT)" $(WORKFLOW_FILES)
 
 clean:
-	rm -rf $(BIN_DIR)/*.alfredworkflow $(BIN_DIR)/geotz $(BIN_DIR)/timein 
+	rm -f *.alfredworkflow
