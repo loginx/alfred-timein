@@ -19,7 +19,7 @@ jobs:
     name: Offline tests (oldest macOS)
     runs-on: macos-15 # oldest GitHub-hosted macOS still supported; bump when it's retired
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: make test
 
   ci:
@@ -29,7 +29,7 @@ jobs:
     permissions:
       contents: write # publishes the release
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # release versioning and changelog read history and tags
 
