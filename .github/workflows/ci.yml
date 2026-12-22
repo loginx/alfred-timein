@@ -11,6 +11,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   compat:
     name: Offline tests (oldest macOS)
@@ -23,6 +26,8 @@ jobs:
     name: Test & Release
     needs: compat
     runs-on: macos-latest
+    permissions:
+      contents: write # publishes the release
     steps:
       - uses: actions/checkout@v4
         with:
