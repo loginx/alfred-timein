@@ -55,7 +55,7 @@ offline() {
   check zone-alfred         timein --format=alfred Asia/Bangkok
   check zone-plain          timein America/New_York
   check zone-case           timein asia/tokyo
-  check zone-half-hour      timein --format=alfred America/St_Johns
+  check zone-half-hour      timein --format=alfred Pacific/Marquesas
   check zone-45-minutes     timein --format=alfred Asia/Kathmandu
   check zone-utc            timein --format=alfred GMT
   check zone-ahead-a-day    timein Pacific/Kiritimati
