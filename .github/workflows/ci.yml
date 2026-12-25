@@ -82,7 +82,7 @@ jobs:
 
       - name: Publish release
         if: steps.release.outcome == 'success'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.release.outputs.tag }}
           name: alfred-timein ${{ steps.release.outputs.tag }}
